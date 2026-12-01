@@ -78,15 +78,27 @@ graph TB
 | Search | pg_trgm trigram matching · accent- and typo-tolerant |
 | Notifications | Expo Push · per-user local-time scheduling (IANA timezones) |
 | Analytics | PostHog (server-side relay) · Sentry |
+| Machine learning | Python · numpy · SciPy · PyTorch · pytest — offline training, batch-served neighbours |
 | Testing | Jest · Supertest · React Native Testing Library — 468 tests |
 
 ### Engineering highlights
 
 - **Timezone-aware engagement** — daily reminders arrive at 8 PM in *each user's* local time, not one global UTC batch; weekly recaps land Sunday evening local time
 - **Multi-stage scan pipeline** with community correction voting: user-voted overrides → direct barcode → external API fallback → trigram fuzzy match, with confidence surfaced to the UI
-- **Brand-tier-aware recommendations** — IDF-weighted note overlap crossed with a curated niche/designer/mass tier affinity matrix, so suggestions respect taste and budget context
+- **Brand-tier-aware recommendations** — learned note similarity (see below) crossed with a curated niche/designer/mass tier affinity matrix, so suggestions respect taste and budget context
 - **Quality gates in CI** — strict TypeScript, 468 tests across backend and mobile, and a schema-drift check that keeps Prisma migrations and the database init script provably in sync
 - **Privacy-first** — wardrobe privacy controls, full data export, cascade deletion (GDPR), and moderation tooling (reporting, blocking) built in from v1
+
+### Machine learning: learned "Similar fragrances"
+
+The **"Similar to this taste"** rail on every fragrance page started as a hand-written rule (IDF-weighted note overlap). It is now powered by **learned fragrance embeddings**, and the model only shipped because it beat that rule offline.
+
+- **No labels, cold start by design** — nobody has marked which fragrances "smell similar", so the signal comes from the catalog itself: 42,442 fragrances, 1,260 notes, 408k fragrance–note pairs. Every fragrance gets neighbours on day one.
+- **Models compared** — TF-IDF, binary cosine, **PPMI + SVD** on note co-occurrence, and a denoising autoencoder written in numpy with hand-derived backprop (gradient-checked), then ported to PyTorch with a parity test.
+- **Evaluation built before models** — community-voted accords as the decision metric, masked-note recall as a guardrail, and a deterministic hash split with no leakage. Metric noise was measured first, so every comparison is a **paired bootstrap CI** rather than "the number went up". Settings are chosen on validation and reported on test.
+- **Ship gate fixed in advance** — (1) a CI vs production that excludes 0, (2) the guardrail within 10% of production, (3) preferred-or-tied in ≥ 60% of blind A/B judgments.
+- **Result** — PPMI + SVD improves accord agreement by **+0.058 (95% CI [+0.053, +0.063])** over the production rule, keeps the guardrail (masked recall 0.828 vs 0.797), and was preferred-or-tied in **85% / 90%** of judgments by two independent blind judges.
+- **Serving** — neighbours are batch-computed in Python and loaded into Postgres, versioned by model. Business rules (brand tiers, clone houses) stay outside the model and apply identically to every version. The live model is picked by an env var, with automatic fallback to the old rule and a one-step rollback. Every run is traceable: config, data hashes, git sha, and an eval fingerprint so reports never compare runs scored on different data.
 
 ## Status
 
