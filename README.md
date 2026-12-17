@@ -12,7 +12,7 @@ The mobile-native fragrance companion for people who take their scent seriously.
 ![Expo](https://img.shields.io/badge/Expo-React%20Native-black?style=flat-square&logo=expo)
 ![Node.js](https://img.shields.io/badge/Node.js-20-green?style=flat-square&logo=nodedotjs)
 ![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat-square&logo=prisma)
-![Tests](https://img.shields.io/badge/tests-468%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-600%2B%20passing-brightgreen?style=flat-square)
 
 </div>
 
@@ -35,7 +35,7 @@ The mobile-native fragrance companion for people who take their scent seriously.
 Most fragrance tools are slow, cluttered, and desktop-first. FragMance is built around a single habit loop: pick up a bottle, scan it, and know everything about it in seconds — then log it as your **Scent of the Day** and watch your fragrance personality take shape.
 
 - 🔍 **Barcode-first scanner** — point the camera at any bottle; a multi-stage matching pipeline (direct barcode → external product APIs → typo-tolerant fuzzy search) means you never hit a dead end
-- 🧴 **Digital wardrobe** — ~70,000 fragrances with full note pyramids (top · heart · base), organized as Have, Want, Had, or Sample
+- 🧴 **Digital wardrobe** — 63,751 fragrances with full note pyramids (top · heart · base), organized as Have, Want, Had, or Sample
 - 📅 **Scent of the Day** — 3-tap daily logging with streaks, occasion tags, and weather context
 - 🤝 **Social layer** — follow friends, hype and comment on their SOTDs, climb the leaderboard
 - ✨ **Smart suggestions** — recommendations weighted by the notes you actually wear, aware of brand tiers so niche lovers see niche picks (and budget alternatives stay in their own clearly labeled rail)
@@ -79,14 +79,14 @@ graph TB
 | Notifications | Expo Push · per-user local-time scheduling (IANA timezones) |
 | Analytics | PostHog (server-side relay) · Sentry |
 | Machine learning | Python · numpy · SciPy · PyTorch · pytest — offline training, batch-served neighbours |
-| Testing | Jest · Supertest · React Native Testing Library — 468 tests |
+| Testing | Jest · Supertest · React Native Testing Library — 600+ tests |
 
 ### Engineering highlights
 
 - **Timezone-aware engagement** — daily reminders arrive at 8 PM in *each user's* local time, not one global UTC batch; weekly recaps land Sunday evening local time
 - **Multi-stage scan pipeline** with community correction voting: user-voted overrides → direct barcode → external API fallback → trigram fuzzy match, with confidence surfaced to the UI
 - **Brand-tier-aware recommendations** — learned note similarity (see below) crossed with a curated niche/designer/mass tier affinity matrix, so suggestions respect taste and budget context
-- **Quality gates in CI** — strict TypeScript, 468 tests across backend and mobile, and a schema-drift check that keeps Prisma migrations and the database init script provably in sync
+- **Quality gates in CI** — strict TypeScript, 600+ tests across backend and mobile, and a schema-drift check that keeps Prisma migrations and the database init script provably in sync
 - **Privacy-first** — wardrobe privacy controls, full data export, cascade deletion (GDPR), and moderation tooling (reporting, blocking) built in from v1
 
 ### Machine learning: learned "Similar fragrances"
